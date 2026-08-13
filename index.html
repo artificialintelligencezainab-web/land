@@ -1,0 +1,952 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contour — Landscape Field Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+ 
+  /* ===== TOKENS ===== */
+  :root{
+    --ink:        #14170F;
+    --ink-soft:   #1D2118;
+    --paper:      #F3EFE2;
+    --paper-dim:  #E8E2D0;
+    --pine:       #33503C;
+    --pine-deep:  #23392A;
+    --amber:      #C97A3D;
+    --amber-soft: #E0A868;
+    --stone:      #7A735F;
+    --stone-line: rgba(20,23,15,0.14);
+    --paper-line: rgba(243,239,226,0.18);
+ 
+    --ridge-1: #171E14;
+    --ridge-2: #24331F;
+    --ridge-3: #3A4E30;
+    --ridge-4: #5C6C46;
+    --ridge-5: #8B8563;
+ 
+    --font-display: "Fraunces", serif;
+    --font-body: "Inter", sans-serif;
+    --font-mono: "JetBrains Mono", monospace;
+ 
+    --wrap: 1180px;
+  }
+ 
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+ 
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+ 
+  img,svg{ display:block; max-width:100%; }
+  a{ color:inherit; text-decoration:none; }
+  ul{ margin:0; padding:0; list-style:none; }
+  h1,h2,h3,p,blockquote,figure{ margin:0; }
+ 
+  .wrap{
+    max-width:var(--wrap);
+    margin:0 auto;
+    padding:0 clamp(20px, 5vw, 56px);
+  }
+ 
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  label:focus-visible{
+    outline:2px solid var(--amber);
+    outline-offset:3px;
+  }
+ 
+  .eyebrow-mono{
+    font-family:var(--font-mono);
+    font-size:11.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--amber-soft);
+  }
+  section .eyebrow-mono{ color:var(--amber); }
+ 
+  /* ===== NAV ===== */
+  .nav{
+    position:absolute;
+    top:0; left:0; right:0;
+    z-index:50;
+    padding:26px clamp(20px,5vw,56px) 0;
+  }
+  .nav-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    max-width:var(--wrap);
+    margin:0 auto;
+  }
+  .logo{
+    font-family:var(--font-display);
+    font-style:italic;
+    font-weight:500;
+    font-size:22px;
+    color:var(--paper);
+    letter-spacing:0.01em;
+  }
+  .logo span{ font-style:normal; color:var(--amber-soft); }
+ 
+  .nav-links{
+    display:flex;
+    gap:34px;
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+  }
+  .nav-links a{
+    color:var(--paper);
+    opacity:0.8;
+    border-bottom:1px solid transparent;
+    padding-bottom:3px;
+    transition:opacity .2s ease, border-color .2s ease;
+  }
+  .nav-links a:hover{ opacity:1; border-color:var(--amber-soft); }
+ 
+  .nav-toggle{ display:none; }
+  .nav-burger{
+    display:none;
+    width:34px; height:34px;
+    border:1px solid var(--paper-line);
+    border-radius:50%;
+    color:var(--paper);
+    align-items:center;
+    justify-content:center;
+    font-family:var(--font-mono);
+    font-size:11px;
+    cursor:pointer;
+  }
+ 
+  /* ===== HERO ===== */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    overflow:hidden;
+    background:linear-gradient(180deg, #0F1911 0%, #1B2B1E 38%, #3E4A2E 62%, #7A6A47 82%, #C08847 100%);
+    display:flex;
+    align-items:flex-end;
+  }
+ 
+  .ridge{
+    position:absolute;
+    left:-5%;
+    width:110%;
+    bottom:0;
+  }
+  .ridge-1{ height:34%; background:var(--ridge-1); clip-path:polygon(0% 100%,0% 55%,8% 40%,17% 58%,26% 30%,34% 52%,44% 20%,52% 46%,61% 15%,70% 44%,80% 26%,90% 50%,100% 32%,100% 100%); z-index:4; }
+  .ridge-2{ height:44%; background:var(--ridge-2); opacity:.92; clip-path:polygon(0% 100%,0% 62%,10% 48%,20% 66%,30% 40%,40% 60%,50% 34%,60% 58%,70% 38%,80% 62%,90% 44%,100% 60%,100% 100%); z-index:3; }
+  .ridge-3{ height:56%; background:var(--ridge-3); opacity:.85; clip-path:polygon(0% 100%,0% 70%,12% 58%,24% 74%,36% 50%,48% 70%,60% 46%,72% 68%,84% 52%,100% 68%,100% 100%); z-index:2; }
+  .ridge-4{ height:70%; background:var(--ridge-4); opacity:.65; clip-path:polygon(0% 100%,0% 80%,15% 70%,30% 82%,46% 64%,62% 80%,78% 62%,100% 78%,100% 100%); z-index:1; }
+ 
+  .sun{
+    position:absolute;
+    top:16%;
+    right:16%;
+    width:120px; height:120px;
+    border-radius:50%;
+    background:radial-gradient(circle at 40% 35%, #FCE4B8 0%, var(--amber-soft) 45%, transparent 72%);
+    mix-blend-mode:screen;
+    z-index:0;
+  }
+ 
+  .hero-content{
+    position:relative;
+    z-index:5;
+    width:100%;
+    padding:0 clamp(20px,5vw,56px) 96px;
+    max-width:var(--wrap);
+    margin:0 auto;
+  }
+  .hero-content .eyebrow-mono{ color:var(--amber-soft); }
+  .hero h1{
+    font-family:var(--font-display);
+    font-weight:500;
+    color:var(--paper);
+    font-size:clamp(42px, 7vw, 84px);
+    line-height:1.02;
+    letter-spacing:-0.01em;
+    margin:18px 0 26px;
+    max-width:14ch;
+  }
+  .hero h1 em{
+    font-style:italic;
+    font-weight:400;
+    color:var(--amber-soft);
+  }
+  .hero-sub{
+    color:var(--paper);
+    opacity:0.82;
+    font-size:16.5px;
+    max-width:46ch;
+    margin-bottom:38px;
+  }
+ 
+  .hero-actions{ display:flex; gap:16px; flex-wrap:wrap; }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    padding:14px 22px;
+    border-radius:2px;
+    transition:transform .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
+  }
+  .btn-primary{ background:var(--amber); color:var(--ink); }
+  .btn-primary:hover{ transform:translateY(-2px); background:var(--amber-soft); }
+  .btn-ghost{ border:1px solid var(--paper-line); color:var(--paper); }
+  .btn-ghost:hover{ transform:translateY(-2px); border-color:var(--amber-soft); color:var(--amber-soft); }
+ 
+  .coord-readout{
+    position:absolute;
+    left:clamp(20px,5vw,56px);
+    bottom:28px;
+    z-index:6;
+    font-family:var(--font-mono);
+    font-size:11.5px;
+    letter-spacing:0.05em;
+    color:var(--paper);
+    opacity:0.75;
+  }
+  .coord-readout::before{
+    content:"● ";
+    color:var(--amber-soft);
+  }
+ 
+  .scroll-cue{
+    position:absolute;
+    right:clamp(20px,5vw,56px);
+    bottom:28px;
+    z-index:6;
+    writing-mode:vertical-rl;
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.2em;
+    color:var(--paper);
+    opacity:0.6;
+  }
+ 
+  /* ===== CONTOUR DIVIDER (signature element) ===== */
+  .contour{
+    display:block;
+    width:100%;
+    background:var(--paper);
+  }
+  .contour-dark{ background:var(--ink); }
+  .contour path{
+    fill:none;
+    stroke:var(--stone-line);
+    stroke-width:1;
+  }
+  .contour-dark path{ stroke:var(--paper-line); }
+  .contour path.accent{ stroke:var(--amber); stroke-width:1.4; }
+  .contour text{
+    font-family:var(--font-mono);
+    font-size:9.5px;
+    fill:var(--stone);
+    letter-spacing:0.04em;
+  }
+  .contour-dark text{ fill:var(--stone-line); }
+ 
+  /* ===== STATEMENT ===== */
+  .statement{
+    background:var(--paper);
+    padding:104px 0 88px;
+  }
+  .statement blockquote{
+    font-family:var(--font-display);
+    font-style:italic;
+    font-weight:400;
+    font-size:clamp(26px, 3.6vw, 42px);
+    line-height:1.35;
+    max-width:20ch;
+    color:var(--ink);
+  }
+  .statement cite{
+    display:block;
+    margin-top:26px;
+    font-family:var(--font-mono);
+    font-style:normal;
+    font-size:12px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--stone);
+  }
+ 
+  /* ===== SECTION HEAD ===== */
+  .section-head{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:24px;
+    flex-wrap:wrap;
+    margin-bottom:48px;
+    padding-bottom:22px;
+    border-bottom:1px solid var(--stone-line);
+  }
+  .section-head h2{
+    font-family:var(--font-display);
+    font-weight:500;
+    font-size:clamp(26px, 3vw, 36px);
+    max-width:16ch;
+    margin-top:8px;
+  }
+  .section-head p{
+    max-width:34ch;
+    color:var(--stone);
+    font-size:14.5px;
+  }
+ 
+  /* ===== COLLECTIONS ===== */
+  .collections{ background:var(--paper); padding:0 0 100px; }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:2px;
+    background:var(--stone-line);
+    border:1px solid var(--stone-line);
+  }
+  .card{
+    background:var(--paper);
+    padding:26px 24px 24px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    transition:background .25s ease;
+  }
+  .card:hover{ background:var(--paper-dim); }
+  .swatch{
+    height:150px;
+    position:relative;
+    overflow:hidden;
+    border-radius:1px;
+  }
+  .swatch svg{ width:100%; height:100%; }
+  .card h3{
+    font-family:var(--font-display);
+    font-weight:500;
+    font-size:19px;
+  }
+  .card .region{ color:var(--stone); font-size:13.5px; }
+  .card .meta{
+    display:flex;
+    justify-content:space-between;
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    color:var(--pine);
+    letter-spacing:0.03em;
+    padding-top:10px;
+    border-top:1px dashed var(--stone-line);
+  }
+ 
+  /* ===== ABOUT ===== */
+  .about{
+    background:var(--ink);
+    color:var(--paper);
+    padding:110px 0;
+  }
+  .about .wrap{
+    display:grid;
+    grid-template-columns:0.85fr 1.15fr;
+    gap:72px;
+    align-items:start;
+  }
+  .about-figure{
+    aspect-ratio:4/5;
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(160deg, #24331F 0%, #3A4E30 55%, #6B5A38 100%);
+  }
+  .about-figure .ring{
+    position:absolute;
+    border:1px solid var(--paper-line);
+    border-radius:50%;
+  }
+  .about-figure .ring.r1{ width:70%; aspect-ratio:1; top:16%; left:15%; }
+  .about-figure .ring.r2{ width:40%; aspect-ratio:1; top:34%; left:30%; border-color:var(--amber-soft); }
+  .about-figure figcaption{
+    position:absolute;
+    left:20px; bottom:18px;
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    letter-spacing:0.05em;
+    color:var(--paper);
+    opacity:0.75;
+  }
+ 
+  .about-copy .eyebrow-mono{ color:var(--amber-soft); }
+  .about-copy h2{
+    font-family:var(--font-display);
+    font-weight:500;
+    font-size:clamp(26px, 3.2vw, 38px);
+    margin:16px 0 22px;
+    max-width:16ch;
+  }
+  .about-copy p{ color:var(--paper); opacity:0.82; max-width:58ch; margin-bottom:16px; font-size:15px; }
+ 
+  .principles{
+    margin-top:34px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:24px;
+    border-top:1px solid var(--paper-line);
+    padding-top:28px;
+  }
+  .principles li h4{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--amber-soft);
+    margin-bottom:8px;
+  }
+  .principles li p{ font-size:13.5px; opacity:0.75; margin:0; }
+ 
+  /* ===== JOURNAL ===== */
+  .journal{ background:var(--paper); padding:104px 0; }
+  .log{
+    max-width:760px;
+  }
+  .log-entry{
+    display:grid;
+    grid-template-columns:120px 1fr;
+    gap:28px;
+    padding:26px 0;
+    border-top:1px solid var(--stone-line);
+    position:relative;
+  }
+  .log-entry:last-child{ border-bottom:1px solid var(--stone-line); }
+  .log-entry::before{
+    content:"";
+    position:absolute;
+    left:114px;
+    top:34px;
+    width:9px; height:9px;
+    border-radius:50%;
+    background:var(--amber);
+  }
+  .log-date{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.05em;
+    color:var(--pine);
+    padding-top:2px;
+  }
+  .log-body h3{
+    font-family:var(--font-display);
+    font-size:19px;
+    font-weight:500;
+    margin-bottom:8px;
+  }
+  .log-body p{ color:var(--stone); font-size:14.5px; max-width:52ch; }
+ 
+  /* ===== PRINTS ===== */
+  .prints{ background:var(--paper); padding:0 0 100px; }
+  .price-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:26px;
+  }
+  .price-card{
+    border:1px solid var(--stone-line);
+    padding:30px 26px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    background:var(--paper);
+    transition:border-color .2s ease, transform .2s ease;
+  }
+  .price-card:hover{ border-color:var(--pine); transform:translateY(-4px); }
+  .price-card.featured{ background:var(--pine); color:var(--paper); border-color:var(--pine); }
+  .price-card.featured .price-desc{ color:var(--paper); opacity:0.82; }
+  .price-name{
+    font-family:var(--font-mono);
+    font-size:11.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--amber);
+  }
+  .price-card.featured .price-name{ color:var(--amber-soft); }
+  .price-value{
+    font-family:var(--font-display);
+    font-size:36px;
+    font-weight:500;
+  }
+  .price-desc{ font-size:13.5px; color:var(--stone); flex-grow:1; }
+  .price-cta{
+    font-family:var(--font-mono);
+    font-size:11.5px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    border-top:1px solid var(--stone-line);
+    padding-top:14px;
+  }
+  .price-card.featured .price-cta{ border-color:var(--paper-line); }
+ 
+  /* ===== PRESS ===== */
+  .press{ background:var(--paper-dim); padding:88px 0; }
+  .press .wrap{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:48px;
+  }
+  .press blockquote{
+    font-family:var(--font-display);
+    font-style:italic;
+    font-size:19px;
+    line-height:1.5;
+    color:var(--ink);
+  }
+  .press cite{
+    display:block;
+    margin-top:16px;
+    font-family:var(--font-mono);
+    font-style:normal;
+    font-size:11px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    color:var(--stone);
+  }
+ 
+  /* ===== CONTACT ===== */
+  .contact{
+    background:var(--ink);
+    color:var(--paper);
+    padding:100px 0 70px;
+  }
+  .contact .wrap{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:60px;
+    align-items:start;
+  }
+  .contact h2{
+    font-family:var(--font-display);
+    font-weight:500;
+    font-size:clamp(28px,3.4vw,42px);
+    max-width:14ch;
+    margin:16px 0 20px;
+  }
+  .contact p{ opacity:0.78; max-width:44ch; font-size:15px; }
+ 
+  .transmission-form{ display:flex; flex-direction:column; gap:16px; }
+  .field-label{
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--amber-soft);
+    margin-bottom:8px;
+    display:block;
+  }
+  .transmission-form input{
+    width:100%;
+    background:transparent;
+    border:none;
+    border-bottom:1px solid var(--paper-line);
+    padding:10px 2px;
+    color:var(--paper);
+    font-family:var(--font-body);
+    font-size:15px;
+  }
+  .transmission-form input::placeholder{ color:rgba(243,239,226,0.35); }
+  .transmission-form input:focus{ outline:none; border-color:var(--amber-soft); }
+  .field-note{ font-family:var(--font-mono); font-size:10.5px; opacity:0.5; margin-top:4px; }
+ 
+  /* ===== FOOTER ===== */
+  footer{
+    background:var(--ink);
+    color:var(--paper);
+    padding:40px 0 34px;
+    border-top:1px solid var(--paper-line);
+  }
+  .foot-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  .foot-row .logo{ font-size:17px; }
+  .foot-links{ display:flex; gap:22px; font-family:var(--font-mono); font-size:11.5px; letter-spacing:0.05em; text-transform:uppercase; opacity:0.7; }
+  .foot-links a:hover{ color:var(--amber-soft); }
+  .foot-coord{ font-family:var(--font-mono); font-size:11px; opacity:0.5; margin-top:6px; }
+ 
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px){
+    .grid{ grid-template-columns:repeat(2,1fr); }
+    .about .wrap{ grid-template-columns:1fr; }
+    .principles{ grid-template-columns:1fr 1fr; }
+    .price-grid{ grid-template-columns:1fr; }
+    .press .wrap{ grid-template-columns:1fr; }
+    .contact .wrap{ grid-template-columns:1fr; }
+  }
+ 
+  @media (max-width: 640px){
+    .nav-links{
+      position:fixed;
+      inset:0 0 0 auto;
+      width:min(78vw,320px);
+      height:100vh;
+      background:var(--ink);
+      flex-direction:column;
+      justify-content:center;
+      align-items:flex-start;
+      gap:26px;
+      padding:0 40px;
+      transform:translateX(100%);
+      transition:transform .3s ease;
+      z-index:60;
+    }
+    .nav-toggle:checked ~ .nav-row .nav-links{ transform:translateX(0); }
+    .nav-burger{ display:flex; }
+    .grid{ grid-template-columns:1fr; }
+    .principles{ grid-template-columns:1fr; }
+    .log-entry{ grid-template-columns:1fr; gap:8px; }
+    .log-entry::before{ display:none; }
+  }
+</style>
+</head>
+<body>
+ 
+  <!-- ===== NAV ===== -->
+  <header class="nav">
+    <input type="checkbox" id="nav-toggle" class="nav-toggle">
+    <div class="nav-row">
+      <a href="#top" class="logo">CONTOUR<span>.</span></a>
+      <nav class="nav-links">
+        <a href="#work">Work</a>
+        <a href="#journal">Journal</a>
+        <a href="#prints">Prints</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <label for="nav-toggle" class="nav-burger" aria-label="Toggle menu">☰</label>
+    </div>
+  </header>
+ 
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="top">
+    <div class="sun"></div>
+    <div class="ridge ridge-4"></div>
+    <div class="ridge ridge-3"></div>
+    <div class="ridge ridge-2"></div>
+    <div class="ridge ridge-1"></div>
+    <div class="hero-content">
+      <p class="eyebrow-mono">FIELD STUDIO — EST. 2013 — YUKON / NORTH ATLANTIC</p>
+      <h1>The land, before<br><em>anyone named it.</em></h1>
+      <p class="hero-sub">Large-format landscape photography from glacier valleys, salt flats, and the last dark-sky places left on the map — shot on film, printed by hand.</p>
+      <div class="hero-actions">
+        <a href="#work" class="btn btn-primary">View the collections</a>
+        <a href="#journal" class="btn btn-ghost">Read the field journal</a>
+      </div>
+    </div>
+    <p class="coord-readout">60.7°N, 139.5°W — CURRENTLY SHOOTING: KLUANE ICEFIELD</p>
+    <p class="scroll-cue">SCROLL</p>
+  </section>
+ 
+  <!-- ===== CONTOUR DIVIDER 1 ===== -->
+  <svg class="contour" viewBox="0 0 1200 90" preserveAspectRatio="none" style="height:90px;">
+    <path d="M0,60 C150,20 300,90 450,55 C600,20 750,80 900,45 C1000,22 1100,60 1200,35" />
+    <path class="accent" d="M0,45 C150,75 300,15 450,40 C600,65 750,10 900,50 C1000,72 1100,30 1200,55" />
+    <text x="24" y="20">2,700 M</text>
+    <text x="1080" y="20">SEA LEVEL</text>
+  </svg>
+ 
+  <!-- ===== STATEMENT ===== -->
+  <section class="statement">
+    <div class="wrap">
+      <blockquote>“I don't photograph scenery. I photograph the fifteen minutes before the light changes its mind.”
+        <cite>— M. Solberg, Founder</cite>
+      </blockquote>
+    </div>
+  </section>
+ 
+  <!-- ===== COLLECTIONS ===== -->
+  <section class="collections" id="work">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow-mono">SELECTED COLLECTIONS</span>
+          <h2>Six places that held still long enough.</h2>
+        </div>
+        <p>Each collection is shot over a single season at one site, printed in a run of 25 or fewer.</p>
+      </div>
+ 
+      <div class="grid">
+        <!-- Card 1 -->
+        <article class="card">
+          <div class="swatch">
+            <svg viewBox="0 0 300 150" preserveAspectRatio="none">
+              <rect width="300" height="150" fill="#1B2B1E"/>
+              <polygon points="0,150 0,90 40,60 80,100 130,40 180,95 230,55 270,100 300,70 300,150" fill="#3A4E30"/>
+              <polygon points="0,150 0,120 60,105 120,130 190,100 260,125 300,110 300,150" fill="#0F1911"/>
+              <circle cx="245" cy="35" r="18" fill="#E0A868" opacity="0.8"/>
+            </svg>
+          </div>
+          <h3>Kluane Icefield</h3>
+          <p class="region">Yukon, Canada</p>
+          <div class="meta"><span>2,700 M</span><span>60.7°N 139.5°W</span></div>
+        </article>
+ 
+        <!-- Card 2 -->
+        <article class="card">
+          <div class="swatch">
+            <svg viewBox="0 0 300 150" preserveAspectRatio="none">
+              <rect width="300" height="150" fill="#C9B98F"/>
+              <rect y="105" width="300" height="45" fill="#EFE6CC"/>
+              <polygon points="0,110 60,95 130,108 200,90 300,105 300,150 0,150" fill="#B5A377" opacity="0.6"/>
+              <circle cx="60" cy="30" r="14" fill="#F3EFE2" opacity="0.85"/>
+            </svg>
+          </div>
+          <h3>Uyuni Salt Flat</h3>
+          <p class="region">Potosí, Bolivia</p>
+          <div class="meta"><span>3,656 M</span><span>20.1°S 67.5°W</span></div>
+        </article>
+ 
+        <!-- Card 3 -->
+        <article class="card">
+          <div class="swatch">
+            <svg viewBox="0 0 300 150" preserveAspectRatio="none">
+              <rect width="300" height="150" fill="#233A2C"/>
+              <polygon points="0,150 0,100 50,70 100,110 160,55 220,105 270,75 300,95 300,150" fill="#587A4E"/>
+              <polygon points="0,150 0,130 90,120 190,135 300,118 300,150" fill="#101B12"/>
+            </svg>
+          </div>
+          <h3>Þórsmörk Valley</h3>
+          <p class="region">Southern Iceland</p>
+          <div class="meta"><span>500 M</span><span>63.7°N 19.5°W</span></div>
+        </article>
+ 
+        <!-- Card 4 -->
+        <article class="card">
+          <div class="swatch">
+            <svg viewBox="0 0 300 150" preserveAspectRatio="none">
+              <rect width="300" height="150" fill="#C97A3D"/>
+              <polygon points="0,150 0,90 70,60 140,100 210,50 280,95 300,80 300,150" fill="#8B4E28"/>
+              <polygon points="0,150 0,115 100,105 220,120 300,108 300,150" fill="#5C321A"/>
+            </svg>
+          </div>
+          <h3>Namib Sand Sea</h3>
+          <p class="region">Namib-Naukluft, Namibia</p>
+          <div class="meta"><span>380 M</span><span>24.7°S 15.3°E</span></div>
+        </article>
+ 
+        <!-- Card 5 -->
+        <article class="card">
+          <div class="swatch">
+            <svg viewBox="0 0 300 150" preserveAspectRatio="none">
+              <rect width="300" height="150" fill="#101B12"/>
+              <polygon points="0,150 0,85 45,50 90,95 140,35 190,90 240,45 290,85 300,75 300,150" fill="#2E4433"/>
+              <polygon points="0,150 0,60 20,55 40,68 55,45 75,60 90,50 90,150" fill="#F3EFE2" opacity="0.9"/>
+            </svg>
+          </div>
+          <h3>Sarek Wilderness</h3>
+          <p class="region">Norrbotten, Sweden</p>
+          <div class="meta"><span>900 M</span><span>67.3°N 17.7°E</span></div>
+        </article>
+ 
+        <!-- Card 6 -->
+        <article class="card">
+          <div class="swatch">
+            <svg viewBox="0 0 300 150" preserveAspectRatio="none">
+              <rect width="300" height="150" fill="#2B3A52"/>
+              <polygon points="0,150 0,70 60,30 110,80 170,20 230,75 280,40 300,60 300,150" fill="#7C8B9C"/>
+              <polygon points="0,150 0,120 90,110 200,130 300,115 300,150" fill="#131C16"/>
+              <polygon points="60,30 65,20 75,20 80,30" fill="#F3EFE2"/>
+              <polygon points="170,20 175,10 185,10 190,20" fill="#F3EFE2"/>
+            </svg>
+          </div>
+          <h3>Torres del Paine</h3>
+          <p class="region">Magallanes, Chile</p>
+          <div class="meta"><span>1,200 M</span><span>51.0°S 73.0°W</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- ===== CONTOUR DIVIDER 2 (dark) ===== -->
+  <svg class="contour contour-dark" viewBox="0 0 1200 90" preserveAspectRatio="none" style="height:90px;">
+    <path d="M0,35 C150,70 300,10 450,50 C600,85 750,25 900,60 C1000,80 1100,40 1200,65" />
+    <path class="accent" d="M0,55 C150,25 300,80 450,40 C600,15 750,65 900,30 C1000,15 1100,55 1200,30" />
+    <text x="24" y="80">FIELD NOTES →</text>
+    <text x="1050" y="80">EST. 2013</text>
+  </svg>
+ 
+  <!-- ===== ABOUT ===== -->
+  <section class="about" id="about">
+    <div class="wrap">
+      <figure class="about-figure">
+        <div class="ring r1"></div>
+        <div class="ring r2"></div>
+        <figcaption>M. SOLBERG — FIELD LOG, KLUANE 2024</figcaption>
+      </figure>
+      <div class="about-copy">
+        <span class="eyebrow-mono">ABOUT THE STUDIO</span>
+        <h2>A studio built around waiting, not shooting.</h2>
+        <p>Contour is a one-photographer field studio working exclusively in remote, weather-exposed terrain — glacier valleys, salt basins, subarctic wilderness. Most trips run seven to fourteen days for a single usable frame.</p>
+        <p>Founder M. Solberg trained as a cartographer before turning to large-format film, and still logs every shoot the way a survey crew would: coordinates, elevation, wind, and the exact minute the light broke.</p>
+        <ul class="principles">
+          <li><h4>No Studio Light</h4><p>Every frame is available light, shot between civil dawn and the first hour after sunrise.</p></li>
+          <li><h4>One Site, One Season</h4><p>Collections are never revisited mid-shoot — the site is left to change on its own.</p></li>
+          <li><h4>Hand-Printed</h4><p>Each print is developed and pulled by hand in small batches, never sent to a lab.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- ===== JOURNAL ===== -->
+  <section class="journal" id="journal">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow-mono">FIELD JOURNAL</span>
+          <h2>Dispatches from the last three trips.</h2>
+        </div>
+        <p>Unedited notes, kept the way they were written in the tent.</p>
+      </div>
+      <div class="log">
+        <div class="log-entry">
+          <span class="log-date">MAR 2024</span>
+          <div class="log-body">
+            <h3>Pinned by whiteout, Kluane Icefield</h3>
+            <p>Three days tent-bound waiting out a whiteout at 2,700m. The fourth morning gave one clear hour before the cloud came back down the valley.</p>
+          </div>
+        </div>
+        <div class="log-entry">
+          <span class="log-date">JUL 2024</span>
+          <div class="log-body">
+            <h3>The 4am crossing, Uyuni</h3>
+            <p>Walked out onto the salt flat before dawn to catch the flooded flat as a mirror, before the first wind of the day broke the surface.</p>
+          </div>
+        </div>
+        <div class="log-entry">
+          <span class="log-date">OCT 2024</span>
+          <div class="log-body">
+            <h3>No trail, Sarek Wilderness</h3>
+            <p>Off-trail for six days in Sarek. Four rolls of film shot across the trip; one frame from the last morning made the final edit.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- ===== CONTOUR DIVIDER 3 ===== -->
+  <svg class="contour" viewBox="0 0 1200 90" preserveAspectRatio="none" style="height:90px;">
+    <path d="M0,50 C150,15 300,85 450,45 C600,10 750,70 900,35 C1000,15 1100,55 1200,25" />
+    <path class="accent" d="M0,30 C150,65 300,5 450,55 C600,90 750,20 900,60 C1000,80 1100,35 1200,60" />
+    <text x="24" y="20">PRINT EDITIONS</text>
+    <text x="1090" y="20">1 / 25</text>
+  </svg>
+ 
+  <!-- ===== PRINTS ===== -->
+  <section class="prints" id="prints">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow-mono">PRINT EDITIONS</span>
+          <h2>Three ways to bring a place home.</h2>
+        </div>
+        <p>All prints are pigment ink on cotton rag, hand-numbered and shipped flat.</p>
+      </div>
+      <div class="price-grid">
+        <div class="price-card">
+          <span class="price-name">Field Print</span>
+          <span class="price-value">$85</span>
+          <p class="price-desc">11×14", open edition, unframed. Printed to order within five business days.</p>
+          <span class="price-cta">ORDER A FIELD PRINT →</span>
+        </div>
+        <div class="price-card featured">
+          <span class="price-name">Studio Edition</span>
+          <span class="price-value">$340</span>
+          <p class="price-desc">24×30", framed in ash, edition of 100 per image. Includes a printed field-log card.</p>
+          <span class="price-cta">ORDER A STUDIO EDITION →</span>
+        </div>
+        <div class="price-card">
+          <span class="price-name">Master Print</span>
+          <span class="price-value">$1,200</span>
+          <p class="price-desc">36×44", limited run of 25, signed and numbered. Ships in a hand-built crate.</p>
+          <span class="price-cta">ENQUIRE ABOUT MASTER PRINTS →</span>
+        </div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- ===== PRESS ===== -->
+  <section class="press">
+    <div class="wrap">
+      <blockquote>“Solberg's prints don't flatter the landscape. They just refuse to look away from it a second early.”
+        <cite>— Northlight Journal</cite>
+      </blockquote>
+      <blockquote>“The only landscape work I've bought twice — once for the wall, once because the first one wouldn't leave me alone.”
+        <cite>— Private Collector, Oslo</cite>
+      </blockquote>
+    </div>
+  </section>
+ 
+  <!-- ===== CONTACT ===== -->
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow-mono">STAY IN RANGE</span>
+        <h2>Get a dispatch when new prints drop.</h2>
+        <p>No more than once a season — new collections, print releases, and the occasional field note. No noise in between.</p>
+      </div>
+      <form class="transmission-form" action="mailto:studio@contour-field.example" method="get">
+        <div>
+          <label class="field-label" for="name">Name</label>
+          <input type="text" id="name" name="name" placeholder="Your name">
+        </div>
+        <div>
+          <label class="field-label" for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="you@example.com" required>
+        </div>
+        <a href="#" class="btn btn-primary" style="align-self:flex-start; margin-top:6px;">Join the dispatch list</a>
+        <p class="field-note">TRANSMISSION FREQUENCY: SEASONAL. UNSUBSCRIBE ANYTIME.</p>
+      </form>
+    </div>
+  </section>
+ 
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <div class="wrap">
+      <div class="foot-row">
+        <div>
+          <a href="#top" class="logo">CONTOUR<span>.</span></a>
+          <p class="foot-coord">STUDIO — WHITEHORSE, YUKON — 60.7°N 135.0°W</p>
+        </div>
+        <div class="foot-links">
+          <a href="#work">Work</a>
+          <a href="#journal">Journal</a>
+          <a href="#prints">Prints</a>
+          <a href="#about">About</a>
+          <a href="#">Instagram</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+ 
+</body>
+</html>
+ 
